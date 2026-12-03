@@ -9,13 +9,24 @@ import organizationData from './data/list-of-organization.json' with {
   type: 'json',
 };
 
+const escapeHtml = (str) =>
+  String(str).replace(
+    /[&<>"']/g,
+    (ch) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        ch
+      ],
+  );
+
 showdown.extension('targetlink', () => [
   {
     type: 'lang',
     regex:
       /\[((?:\[[^\]]*]|[^[\]])*)]\([ \t]*<?(.*?(?:\(.*?\).*?)?)>?[ \t]*((['"])(.*?)\4[ \t]*)?\)/g,
     replace: (_wholematch, linkText, url) => {
-      const result = `<a href="${url}" target="_blank" alt="${linkText}">${linkText}</a>`;
+      const safeUrl = escapeHtml(url);
+      const safeLinkText = escapeHtml(linkText);
+      const result = `<a href="${safeUrl}" target="_blank" alt="${safeLinkText}">${safeLinkText}</a>`;
 
       return result;
     },
